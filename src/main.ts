@@ -533,23 +533,31 @@ export default class SRPlugin extends Plugin {
     }
 
     showRibbonIcon(status: boolean) {
-        // if it does not exist, we create it
-        if (!this.ribbonIcon) {
-            this.ribbonIcon = this.addRibbonIcon("SpacedRepIcon", t("REVIEW_CARDS"), async () => {
-                if (!this.osrAppCore.syncLock) {
-                    await this.sync();
-                    this.openFlashcardModal(
-                        this.osrAppCore.reviewableDeckTree,
-                        this.osrAppCore.remainingDeckTree,
-                        FlashcardReviewMode.Review,
-                    );
-                }
-            });
-        }
         if (status) {
-            this.ribbonIcon.style.display = "";
+            // Show: create if it doesn't exist
+            if (!this.ribbonIcon) {
+                this.ribbonIcon = this.addRibbonIcon(
+                    "SpacedRepIcon",
+                    t("REVIEW_CARDS"),
+                    async () => {
+                        if (!this.osrAppCore.syncLock) {
+                            await this.sync();
+                            this.openFlashcardModal(
+                                this.osrAppCore.reviewableDeckTree,
+                                this.osrAppCore.remainingDeckTree,
+                                FlashcardReviewMode.Review,
+                            );
+                        }
+                    },
+                );
+            } else {
+                this.ribbonIcon.style.display = "";
+            }
         } else {
-            this.ribbonIcon.style.display = "none";
+            // Hide: only hide if it exists
+            if (this.ribbonIcon) {
+                this.ribbonIcon.style.display = "none";
+            }
         }
     }
 
